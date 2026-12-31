@@ -17,3 +17,13 @@ Source: [maxxxbond/pentad](https://github.com/maxxxbond/pentad), GPL-3.0-only, c
 
 New here: `shell/shell.qml`, `shell/HyprlandBackend.qml`, `shell/ring/RingIcon.qml`, `bin/pentad-ring` and the packaging.
 The ring here has no `action` pieces, so a `ring` document from Pentad's settings does not work unchanged.
+
+## Shared interaction implementation
+
+`shell/logic/interaction-v1.mjs` is the canonical Qt-free Ring geometry, hit
+testing and keyboard traversal source. It does not import host services, parse
+host configuration or run actions. The standalone adapter in
+`shell/logic/ring.mjs` supplies its compositor-specific availability predicate.
+A shell consumer can package the exact versioned source from a reviewed commit
+and provide its own availability predicate; keep host-specific action types,
+permissions, settings, icons and execution in the host.

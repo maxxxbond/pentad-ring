@@ -75,7 +75,7 @@ bindsym --release $mod+grave exec pentad-ring release
 
 - **Hold, move, let go** runs the piece you point at.
 - **A quick press** leaves the ring open, to be clicked.
-- **Keyboard**: the arrows go round, Enter runs or opens a group, Esc closes.
+- **Keyboard**: arrows or Tab go round available pieces, Enter runs or enters a group, Backspace returns to the parent piece, Esc closes.
 - A click in the middle, any other mouse button, or the key again closes it without running anything.
 
 ## Your own ring

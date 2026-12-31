@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import {
   SLOTS, MAX_GROUP, GEOMETRY, ICON_NAMES, DEFAULT_SLOTS, DEFAULT_LOOK, defaults, parseRing, readRing,
-  describe, slotAngle, subAngle, slotPath, subPath, pick, chosen, centreFor, labelPlace, sendKeys,
+  describe, keyboardStep, keyboardEnterGroup, keyboardBack, slotAngle, subAngle, slotPath, subPath, pick, chosen, centreFor, labelPlace, sendKeys,
 } from '../shell/logic/ring.mjs';
 import { canonical } from '../shell/logic/keys.mjs';
 
@@ -109,4 +109,40 @@ test('keys to press become modifiers and a key code', () => {
   assert.deepEqual(sendKeys('Ctrl+Shift+T'), { mods: 'CTRL SHIFT', key: 'code:28' });
   assert.deepEqual(sendKeys('Alt+F4'), { mods: 'ALT', key: 'code:70' });
   for (const combo of ['', 'T', 'Super', 'Super+NoSuchKey']) assert.equal(sendKeys(combo), null, combo);
+});
+
+test('pointer jitter in a piece preserves all three choice coordinates', () => {
+  const centre = pick(0, 0, DEFAULT_SLOTS, -1);
+  const a = pick(0, -70, DEFAULT_SLOTS, -1);
+  for (let dx = -10; dx <= 10; dx++) {
+    for (let dy = -100; dy <= -60; dy += 5)
+      assert.deepEqual(pick(dx, dy, DEFAULT_SLOTS, a.group), a);
+  }
+  assert.notDeepEqual(a, centre);
+  assert.deepEqual(pick(1, 1, DEFAULT_SLOTS, -1), centre);
+});
+
+test('keyboard skips unavailable actions while preserving compass positions', () => {
+  const slots = parseRing({ slots: [
+    { kind: 'keys', combo: 'Ctrl+C' },
+    null,
+    { kind: 'command', command: '' },
+    { kind: 'group', items: [{ kind: 'keys', combo: 'Ctrl+V' }] },
+    { kind: 'group', items: [{ kind: 'keys', combo: 'Ctrl+X' }, { kind: 'command', command: 'synthetic' }, { kind: 'command', command: '' }] },
+    { kind: 'app', id: 'fixture.desktop' }
+  ] }).slots;
+  const none = { slot: -1, sub: -1, group: -1 };
+  const group = { slot: 4, sub: -1, group: 4 };
+  assert.deepEqual(keyboardStep(none, slots, 1, false), group);
+  assert.deepEqual(keyboardStep(none, slots, -1, false), { slot: 5, sub: -1, group: -1 });
+  assert.deepEqual(keyboardStep(none, slots, 1, true), { slot: 0, sub: -1, group: -1 });
+  const child = keyboardEnterGroup(group, slots, false);
+  assert.deepEqual(child, { slot: 4, sub: 1, group: 4 });
+  assert.deepEqual(keyboardStep(child, slots, 1, false), child);
+  assert.deepEqual(keyboardStep(child, slots, -1, true), { slot: 4, sub: 0, group: 4 });
+  assert.deepEqual(keyboardBack(child, slots), group);
+  assert.deepEqual(keyboardStep(group, slots, 1, false), { slot: 5, sub: -1, group: -1 });
+  assert.deepEqual(keyboardStep(child, new Array(8).fill(null), 1, false), none);
+  assert.deepEqual(keyboardBack(child, new Array(8).fill(null)), none);
+  assert.deepEqual(keyboardEnterGroup(group, new Array(8).fill(null), false), group);
 });

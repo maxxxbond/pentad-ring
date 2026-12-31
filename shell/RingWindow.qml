@@ -6,6 +6,7 @@ import Quickshell.Wayland
 import qs.theme
 import qs.ring
 import "logic/ring.mjs" as Ring
+import "logic/interaction-v1.mjs" as Geometry
 
 // The Ring over the focused output, centred where the pointer is (ring/RingView.qml).
 //
@@ -22,6 +23,7 @@ PanelWindow {
     // Where the pointer was when the ring opened, and the ring's centre (pulled in from the edges).
     property point origin: Qt.point(0, 0)
     property point centre: Qt.point(0, 0)
+    property real geometryScale: 1
     property bool placed: false
     // The ring is in the middle of the screen only because nobody said where the pointer is; the
     // first pointer move takes it there.
@@ -63,7 +65,8 @@ PanelWindow {
         window.placed = true;
     }
     function settle() {
-        const centre = Ring.centreFor(window.origin.x, window.origin.y, window.width, window.height);
+        window.geometryScale = Geometry.geometryScaleFor(window.width, window.height);
+        const centre = Ring.centreFor(window.origin.x, window.origin.y, window.width, window.height, window.geometryScale);
         window.centre = Qt.point(centre.x, centre.y);
         window.armed = centre.x === Math.round(window.origin.x) && centre.y === Math.round(window.origin.y);
     }
@@ -86,7 +89,11 @@ PanelWindow {
                 return;
             window.armed = true;
         }
-        window.choice = Ring.pick(x - window.centre.x, y - window.centre.y, window.slots, window.choice.group);
+        const previous = window.choice;
+        const next = Ring.pick((x - window.centre.x) / window.geometryScale, (y - window.centre.y) / window.geometryScale, window.slots, previous.group);
+        // Motion within one piece does not change the view's selection.
+        if (next.slot !== previous.slot || next.sub !== previous.sub || next.group !== previous.group)
+            window.choice = next;
     }
     function fire(item) {
         if (window.fired)
@@ -109,31 +116,30 @@ PanelWindow {
         else
             window.ring.close();
     }
-    // Keyboard: arrows go round the pieces and into a group, Enter runs.
+    // Keyboard navigation takes over from hold-and-release. Backspace returns
+    // from a group's children; Escape still closes the entire ring.
     function step(by) {
+        if (window.fired)
+            return;
         window.guessed = false;
-        const filled = [];
-        for (let i = 0; i < window.slots.length; i++)
-            if (window.slots[i])
-                filled.push(i);
-        if (!filled.length)
-            return;
-        if (window.choice.sub >= 0) {
-            const count = window.slots[window.choice.group].items.length;
-            window.choice = { slot: window.choice.slot, group: window.choice.group, sub: (window.choice.sub + by + count) % count };
-            return;
-        }
-        const at = filled.indexOf(window.choice.slot);
-        const next = filled[((at < 0 ? (by > 0 ? -1 : 0) : at) + by + filled.length) % filled.length];
-        window.choice = { slot: next, sub: -1, group: window.slots[next].kind === 'group' ? next : -1 };
         window.ring.held = false;
+        window.choice = Ring.keyboardStep(window.choice, window.slots, by, window.ring.sendsKeys);
     }
     function enter() {
+        if (window.fired)
+            return;
+        window.ring.held = false;
         const item = Ring.chosen(window.choice, window.slots);
-        if (item)
+        if (item && Ring.describe(item, window.ring.sendsKeys).ready)
             window.fire(item);
-        else if (window.choice.group >= 0 && window.slots[window.choice.group].items.length)
-            window.choice = { slot: window.choice.slot, group: window.choice.group, sub: 0 };
+        else
+            window.choice = Ring.keyboardEnterGroup(window.choice, window.slots, window.ring.sendsKeys);
+    }
+    function back() {
+        if (window.fired)
+            return;
+        window.ring.held = false;
+        window.choice = Ring.keyboardBack(window.choice, window.slots);
     }
 
     Connections {
@@ -225,9 +231,24 @@ PanelWindow {
         Keys.onLeftPressed: window.step(-1)
         Keys.onUpPressed: window.step(-1)
         Keys.onBacktabPressed: window.step(-1)
-        Keys.onReturnPressed: window.enter()
-        Keys.onEnterPressed: window.enter()
-        Keys.onSpacePressed: window.enter()
+        Keys.onPressed: function (event) {
+            if (event.key === Qt.Key_Backspace) {
+                window.back();
+                event.accepted = true;
+            }
+        }
+        Keys.onReturnPressed: function (event) {
+            if (!event.isAutoRepeat)
+                window.enter();
+        }
+        Keys.onEnterPressed: function (event) {
+            if (!event.isAutoRepeat)
+                window.enter();
+        }
+        Keys.onSpacePressed: function (event) {
+            if (!event.isAutoRepeat)
+                window.enter();
+        }
     }
     // Wide enough for the open group and a name on either side; the ring's centre is its middle.
     RingView {
@@ -238,6 +259,8 @@ PanelWindow {
         x: Math.round(window.centre.x - width / 2)
         y: Math.round(window.centre.y - height / 2)
         visible: window.placed
+        viewport: Qt.rect(-view.x, -view.y, window.width, window.height)
+        geometryScale: window.geometryScale
         slots: window.slots
         sendsKeys: window.ring.sendsKeys
         choice: window.choice
