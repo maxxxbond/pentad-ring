@@ -43,7 +43,8 @@ This is an early version (0.1). There is no settings window yet: you edit the fi
 |---|---|
 | Hyprland 0.57 | Tested: opening at the pointer, hold and let go, pressing keys in a window |
 | Sway 1.12 | Tested: everything except `keys` pieces, which are shown faint and do nothing |
-| Other compositors with layer-shell (niri, KDE Plasma, river, labwc) | Should work, not tested |
+| KDE Plasma | Tested: opening with a key, apps, icons and groups. `keys` pieces do nothing |
+| Other compositors with layer-shell (niri, river, labwc) | Should work, not tested |
 | GNOME, X11 | Does not work: no layer-shell |
 
 Outside Hyprland a program cannot ask where the pointer is. If the pointer is still, the ring opens in
