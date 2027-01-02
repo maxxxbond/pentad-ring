@@ -1,18 +1,36 @@
-# Pentad Ring
+<div align="center">
 
-A round menu of your own actions that opens under the pointer. Hold a key or a mouse button, move
-towards a piece, let go. Only the direction counts, so your hand learns where things are.
+<h1>
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/lockup.svg">
+<img src="docs/assets/brand/lockup-on-light.svg" alt="Pentad Ring" height="72">
+</picture>
+</h1>
 
-![The ring open on its Media group](docs/ring.png)
+**Your actions, under the pointer.**
 
-- Eight places. Each runs a command, starts an app, presses a key combination, or opens a group of up
-  to five more pieces.
-- One JSON file, read again as soon as you save it. A mistake in it keeps the ring you had.
-- Dark and light, your own accent colour, reduced motion.
-- No telemetry and no network access of its own.
+Hold a key or a mouse button, move towards a piece, let go.<br>Only the direction counts, so your hand learns where things are.
 
-Pentad Ring is the ring menu of [Pentad](https://github.com/maxxxbond/pentad) as a separate program. It
-does not need Pentad.
+[![License: GPL-3.0-only](https://img.shields.io/badge/license-GPL--3.0--only-869677)](LICENSE)
+[![Wayland: layer-shell](https://img.shields.io/badge/Wayland-layer--shell-869677)](#what-it-needs)
+[![Quickshell 0.3+](https://img.shields.io/badge/Quickshell-0.3%2B-869677)](https://quickshell.org)
+
+![The ring open on a pale green desktop, its Media group unfolded and Play or pause chosen](docs/assets/ring.png)
+
+[Install](#install) · [Set it up](#set-it-up) · [Your own ring](#your-own-ring) · [The family](#the-pentad-family)
+
+If Ring saves you a few trips across the screen, a ⭐ helps other people find it.
+
+</div>
+
+<p align="center"><img src="docs/assets/ring.gif" alt="The ring opening, its Media group unfolding, the pointer going through Play, Next and Screenshot" width="660"></p>
+
+- **Eight places.** Each runs a command, starts an app, presses a key combination, or opens a group of up to five more pieces.
+- **One JSON file**, read again as soon as you save it. A mistake in it keeps the ring you had.
+- **Yours to look at.** Dark and light, your own accent color, reduced motion.
+- **Quiet.** No telemetry and no network access of its own.
+
+Ring is the ring menu of [Pentad](https://github.com/maxxxbond/pentad) as a separate program. It does not need Pentad.
 
 This is an early version (0.1). There is no settings window yet: you edit the file.
 
@@ -114,6 +132,28 @@ If a change does not show, `pentad-ring status` says what is wrong with the file
 with it uses `playerctl` for Media and `wpctl` for Sound; without them those pieces do nothing.
 
 The file runs commands as you. Do not take a `ring.json` from someone you do not trust.
+
+## The Pentad family
+
+<p align="center">
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="docs/assets/family.png">
+<img src="docs/assets/family-on-light.png" alt="The marks of the six pieces: Ring, Capture, Tools, Download, Greeter and Core" width="880">
+</picture>
+</p>
+
+[Pentad](https://github.com/maxxxbond/pentad) is a desktop shell for Hyprland. These are the pieces of it that have a repository of their own. You take the one you need.
+
+- **Ring**: Your own actions in a round menu under the pointer.
+- [Capture](https://github.com/maxxxbond/pentad-capture): A screenshot editor.
+- [Tools](https://github.com/maxxxbond/pentad-tools): Small jobs on files, in a window or from a script.
+- [Download](https://github.com/maxxxbond/pentad-downloader): Saves what a link points at. An extension for Pentad.
+- [Greeter](https://github.com/maxxxbond/pentad-greeter): A login screen for greetd. Experimental.
+- [Core](https://github.com/maxxxbond/pentad-core): The contracts the apps share. For developers.
+
+The marks are cut like the Pentad mark: straight cuts, clear gaps, light from the upper left. The palest stone in each one stands for your work.
+
+Technology should give us time back, not take it. That is the idea behind Pentad, and each piece is held to it: it does its one job and gets out of the way.
 
 ## Development
 
