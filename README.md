@@ -38,12 +38,14 @@ This is an early version (0.1). There is no settings window yet: you edit the fi
 
 - [Quickshell](https://quickshell.org) 0.3 or newer, with Qt 6.
 - A Wayland compositor with the layer-shell protocol.
+- `gtk-launch`, to start apps. It comes with GTK 3; on Debian and Ubuntu it is in `libgtk-3-bin`.
+- `playerctl`, if you want the Media pieces.
 
 | Compositor | State |
 |---|---|
 | Hyprland 0.57 | Tested: opening at the pointer, hold and let go, pressing keys in a window |
-| Sway 1.12 | Tested: everything except `keys` pieces, which are shown faint and do nothing |
-| KDE Plasma | Tested: opening with a key, apps, icons and groups. `keys` pieces do nothing |
+| Sway 1.11 and 1.12 | Tested: everything except `keys` pieces, which are shown faint and do nothing |
+| KDE Plasma 6.6 and 6.8 | Tested: opening with a key, names, groups, starting apps. No hold and let go: you click a piece. `keys` pieces are shown faint and do nothing |
 | Other compositors with layer-shell (niri, river, labwc) | Should work, not tested |
 | GNOME, X11 | Does not work: no layer-shell |
 
@@ -87,6 +89,9 @@ exec pentad-ring run
 bindsym --no-repeat $mod+grave exec pentad-ring press
 bindsym --release $mod+grave exec pentad-ring release
 ```
+
+**KDE Plasma**: add `pentad-ring run` in System Settings → Autostart, and a shortcut for the command
+`pentad-ring open` in System Settings → Keyboard → Shortcuts → Add New → Command.
 
 **Anywhere else**, bind a key to `pentad-ring open`. The ring then stays open and you click a piece.
 
