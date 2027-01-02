@@ -267,6 +267,8 @@ PanelWindow {
         fired: window.fired
         shown: false
         appInfo: function (id) {
+            // Ask again when the list of installed apps changes, also while the ring is open.
+            void window.ring.installedApps;
             const entry = DesktopEntries.byId(String(id).replace(/\.desktop$/, ''));
             return entry ? { name: entry.name, icon: entry.icon ? Quickshell.iconPath(entry.icon, true) : '' } : null;
         }

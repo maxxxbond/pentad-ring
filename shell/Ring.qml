@@ -14,6 +14,9 @@ Scope {
     id: root
     property var document: Model.defaults
     readonly property var slots: document.slots
+    // Reading the list makes Quickshell look for the installed apps now, in the background. Without
+    // it the search starts when the ring first opens, and that first ring has no app icons.
+    readonly property int installedApps: DesktopEntries.applications.values.length
     // What only Hyprland offers: the pointer's place, pressing keys in a window, global shortcuts.
     readonly property var hyprland: hyprlandLoader.item || null
     readonly property bool sendsKeys: !!hyprland
